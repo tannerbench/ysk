@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>安輝への誕生日プレゼント金額ルーレット</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;700;800&family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #D4AF37;
+    --gold-light: #F5E07A;
+    --gold-dark: #9A7D1A;
+    --crimson: #8B0000;
+    --cream: #FFF8E7;
+    --dark: #1a0a00;
+    --shadow: rgba(212, 175, 55, 0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--cream);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* 背景装飾 */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(212,175,55,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(139,0,0,0.12) 0%, transparent 50%),
+      repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 40px,
+        rgba(212,175,55,0.02) 40px,
+        rgba(212,175,55,0.02) 41px
+      );
+    pointer-events: none;
+  }
+
+  /* 紙吹雪 */
+  .confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    display: none;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    top: -20px;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* タイトル */
+  .title-wrap {
+    text-align: center;
+    margin-bottom: 32px;
+    position: relative;
+  }
+
+  .title-deco {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 11px;
+    letter-spacing: 6px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    opacity: 0.8;
+  }
+
+  h1 {
+    font-family: 'Shippori Mincho', serif;
+    font-size: clamp(18px, 4vw, 28px);
+    font-weight: 800;
+    color: var(--gold-light);
+    text-shadow: 0 0 30px var(--shadow), 0 2px 4px rgba(0,0,0,0.8);
+    letter-spacing: 3px;
+    line-height: 1.5;
+  }
+
+  .title-line {
+    width: 200px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 12px auto 0;
+  }
+
+  /* スロットマシン本体 */
+  .machine {
+    background: linear-gradient(160deg, #2a1500 0%, #1a0a00 100%);
+    border: 2px solid var(--gold-dark);
+    border-radius: 20px;
+    padding: 32px 40px 40px;
+    box-shadow:
+      0 0 60px rgba(212,175,55,0.15),
+      inset 0 1px 0 rgba(212,175,55,0.2),
+      inset 0 -1px 0 rgba(0,0,0,0.5);
+    position: relative;
+    min-width: 340px;
+    max-width: 460px;
+    width: 90vw;
+  }
+
+  .machine::before {
+    content: '✦  BIRTHDAY FORTUNE  ✦';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    background: var(--dark);
+    padding: 0 16px;
+    white-space: nowrap;
+  }
+
+  /* スロット窓 */
+  .slot-window {
+    background: #0d0500;
+    border: 2px solid var(--gold-dark);
+    border-radius: 10px;
+    overflow: hidden;
+    height: 72px;
+    position: relative;
+    box-shadow:
+      inset 0 4px 16px rgba(0,0,0,0.8),
+      0 0 20px rgba(212,175,55,0.1);
+    margin-bottom: 28px;
+  }
+
+  /* スキャンライン */
+  .slot-window::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 3px,
+      rgba(0,0,0,0.08) 3px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* 中央の発光ライン */
+  .slot-window::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: rgba(212,175,55,0.3);
+    transform: translateY(-50%);
+    z-index: 3;
+    box-shadow: 0 0 8px var(--gold);
+  }
+
+  .reel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    position: absolute;
+    width: 100%;
+    transition: none;
+  }
+
+  .reel-item {
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Shippori Mincho', serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--gold-light);
+    text-shadow: 0 0 20px var(--gold);
+    white-space: nowrap;
+    letter-spacing: 2px;
+    flex-shrink: 0;
+    width: 100%;
+  }
+
+  .reel-item.highlight {
+    color: #fff;
+    text-shadow: 0 0 30px var(--gold-light), 0 0 60px var(--gold);
+  }
+
+  /* スロットの光の演出 */
+  .slot-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(212,175,55,0.05) 0%, transparent 70%);
+    z-index: 1;
+    transition: opacity 0.3s;
+    opacity: 0;
+  }
+
+  .slot-glow.active {
+    opacity: 1;
+    animation: glowPulse 0.15s linear infinite;
+  }
+
+  @keyframes glowPulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  /* 装飾ライト */
+  .lights {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding: 0 8px;
+  }
+
+  .light {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--gold-dark);
+    border: 1px solid var(--gold);
+    transition: all 0.1s;
+  }
+
+  .light.on {
+    background: var(--gold-light);
+    box-shadow: 0 0 8px var(--gold-light), 0 0 16px var(--gold);
+  }
+
+  /* ボタン */
+  .btn-start {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold) 50%, var(--gold-dark) 100%);
+    border: none;
+    border-radius: 8px;
+    font-family: 'Shippori Mincho', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--dark);
+    letter-spacing: 4px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    box-shadow:
+      0 4px 20px rgba(212,175,55,0.4),
+      inset 0 1px 0 rgba(255,255,255,0.3);
+    transition: all 0.2s;
+  }
+
+  .btn-start:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(212,175,55,0.6), inset 0 1px 0 rgba(255,255,255,0.3);
+  }
+
+  .btn-start:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 2px 10px rgba(212,175,55,0.3);
+  }
+
+  .btn-start:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-start::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -60%;
+    width: 40%;
+    height: 200%;
+    background: rgba(255,255,255,0.2);
+    transform: skewX(-20deg);
+    animation: shimmer 3s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { left: -60%; }
+    30% { left: 120%; }
+    100% { left: 120%; }
+  }
+
+  /* 結果表示 */
+  .result-panel {
+    margin-top: 28px;
+    text-align: center;
+    min-height: 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .result-label {
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--gold-dark);
+    margin-bottom: 8px;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  .result-amount {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 44px;
+    font-weight: 800;
+    color: var(--gold-light);
+    text-shadow: 0 0 30px var(--gold), 0 0 60px rgba(212,175,55,0.5);
+    opacity: 0;
+    transform: scale(0.8);
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    letter-spacing: 2px;
+  }
+
+  .result-amount.show {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .result-label.show {
+    opacity: 1;
+  }
+
+  .result-message {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 14px;
+    color: var(--gold);
+    margin-top: 8px;
+    opacity: 0;
+    transition: opacity 0.5s 0.3s;
+    letter-spacing: 2px;
+  }
+
+  .result-message.show {
+    opacity: 1;
+  }
+
+  /* 回数カウンター */
+  .counter {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    font-size: 10px;
+    color: var(--gold-dark);
+    letter-spacing: 2px;
+    font-family: 'Shippori Mincho', serif;
+  }
+</style>
+</head>
+<body>
+
+<div class="confetti-container" id="confetti"></div>
+
+<div class="title-wrap">
+  <div class="title-deco">✦ Special Edition ✦</div>
+  <h1>安輝への<br>誕生日プレゼント<br>金額ルーレット</h1>
+  <div class="title-line"></div>
+</div>
+
+<div class="machine">
+  <div class="counter" id="counter">SPIN: 0</div>
+
+  <div class="lights" id="lights">
+    <div class="light"></div>
+    <div class="light"></div>
+    <div class="light"></div>
+    <div class="light"></div>
+    <div class="light"></div>
+    <div class="light"></div>
+    <div class="light"></div>
+    <div class="light"></div>
+  </div>
+
+  <div class="slot-window" id="slotWindow">
+    <div class="slot-glow" id="slotGlow"></div>
+    <div class="reel" id="reel">
+      <!-- JS で生成 -->
+    </div>
+  </div>
+
+  <button class="btn-start" id="btnStart" onclick="startSpin()">
+    ▶ SPIN
+  </button>
+
+  <div class="result-panel">
+    <div class="result-label" id="resultLabel">🎁 TODAY'S RESULT 🎁</div>
+    <div class="result-amount" id="resultAmount">¥100,000</div>
+    <div class="result-message" id="resultMessage">おめでとう！安輝へ贈ります 🎉</div>
+  </div>
+</div>
+
+<script>
+// ─── 金額リスト（見せ用：いっぱいあるように見せる） ───
+const fakeAmounts = [
+  '¥0', '¥1,000', '¥5,000', '¥10,000', '¥30,000',
+  '¥50,000', '¥80,000', '¥100,000', '¥500',
+  '¥3,000', '¥20,000', '¥70,000', '¥100,000',
+  '¥2,000', '¥15,000', '¥40,000', '¥60,000', '¥100,000',
+  '¥8,000', '¥25,000', '¥90,000', '¥100,000',
+];
+
+// 本当の答えは常に ¥100,000
+const TRUE_ANSWER = '¥100,000';
+
+let spinning = false;
+let spinCount = 0;
+let lightInterval = null;
+
+const reel = document.getElementById('reel');
+const btn = document.getElementById('btnStart');
+const slotGlow = document.getElementById('slotGlow');
+
+// ─── リールアイテム生成 ───
+function buildReel(items) {
+  reel.innerHTML = '';
+  items.forEach((text, i) => {
+    const div = document.createElement('div');
+    div.className = 'reel-item';
+    div.textContent = text;
+    reel.appendChild(div);
+  });
+}
+
+// ─── 初期表示 ───
+buildReel(fakeAmounts);
+reel.style.top = '0px';
+
+// ─── ライト演出 ───
+function startLights() {
+  const lights = document.querySelectorAll('.light');
+  let idx = 0;
+  lights.forEach(l => l.classList.remove('on'));
+  lightInterval = setInterval(() => {
+    lights.forEach(l => l.classList.remove('on'));
+    lights[idx % lights.length].classList.add('on');
+    lights[(idx + 3) % lights.length].classList.add('on');
+    idx++;
+  }, 80);
+}
+
+function stopLights() {
+  clearInterval(lightInterval);
+  const lights = document.querySelectorAll('.light');
+  lights.forEach(l => l.classList.add('on'));
+  setTimeout(() => {
+    lights.forEach(l => l.classList.remove('on'));
+  }, 800);
+}
+
+// ─── 紙吹雪 ───
+function launchConfetti() {
+  const container = document.getElementById('confetti');
+  container.style.display = 'block';
+  container.innerHTML = '';
+  const colors = ['#D4AF37', '#F5E07A', '#fff', '#FF6B6B', '#FFD700', '#FFF8E7'];
+  const shapes = ['■', '●', '▲', '★', '♦'];
+
+  for (let i = 0; i < 80; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.textContent = shapes[Math.floor(Math.random() * shapes.length)];
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.color = colors[Math.floor(Math.random() * colors.length)];
+    el.style.fontSize = (8 + Math.random() * 14) + 'px';
+    el.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+    el.style.animationDelay = (Math.random() * 1) + 's';
+    container.appendChild(el);
+  }
+  setTimeout(() => { container.style.display = 'none'; }, 4000);
+}
+
+// ─── スピン本体 ───
+function startSpin() {
+  if (spinning) return;
+  spinning = true;
+
+  // 結果非表示
+  document.getElementById('resultAmount').classList.remove('show');
+  document.getElementById('resultLabel').classList.remove('show');
+  document.getElementById('resultMessage').classList.remove('show');
+
+  btn.disabled = true;
+  spinCount++;
+  document.getElementById('counter').textContent = 'SPIN: ' + spinCount;
+
+  slotGlow.classList.add('active');
+  startLights();
+
+  // スクロール用リールを構築
+  // 最後が必ず ¥100,000 になるシーケンス
+  const scrollItems = [];
+  const rounds = 4; // 何周するか
+  for (let r = 0; r < rounds; r++) {
+    // シャッフルしたfakeAmountsを追加
+    const shuffled = [...fakeAmounts].sort(() => Math.random() - 0.5);
+    scrollItems.push(...shuffled);
+  }
+  // 最後に正解を追加
+  scrollItems.push(TRUE_ANSWER);
+
+  buildReel(scrollItems);
+
+  const itemH = 72; // 1アイテムの高さ
+  const totalItems = scrollItems.length;
+  const totalH = totalItems * itemH;
+
+  // 最終位置: 最後のアイテム（正解）が中央に来るインデックス
+  const targetIndex = totalItems - 1;
+  const targetTop = -(targetIndex * itemH);
+
+  // アニメーション設定
+  const duration = 3200; // ms
+  const startTime = performance.now();
+  let currentTop = 0;
+  reel.style.top = currentTop + 'px';
+
+  function easeOut(t) {
+    // カスタムイージング: 最初は速く、後半ゆっくり
+    return 1 - Math.pow(1 - t, 4);
+  }
+
+  function animate(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = easeOut(progress);
+
+    const currentPos = targetTop * eased;
+    reel.style.top = currentPos + 'px';
+
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      reel.style.top = targetTop + 'px';
+      onStop();
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
+function onStop() {
+  slotGlow.classList.remove('active');
+  stopLights();
+
+  // ハイライト
+  const items = reel.querySelectorAll('.reel-item');
+  if (items.length > 0) {
+    items[items.length - 1].classList.add('highlight');
+  }
+
+  // 結果表示
+  setTimeout(() => {
+    document.getElementById('resultLabel').classList.add('show');
+    document.getElementById('resultAmount').textContent = TRUE_ANSWER;
+    document.getElementById('resultAmount').classList.add('show');
+
+    setTimeout(() => {
+      document.getElementById('resultMessage').classList.add('show');
+      launchConfetti();
+    }, 300);
+
+    spinning = false;
+    btn.disabled = false;
+    btn.textContent = '▶ もう一度';
+  }, 400);
+}
+</script>
+</body>
+</html>
